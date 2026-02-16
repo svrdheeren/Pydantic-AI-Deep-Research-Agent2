@@ -153,7 +153,7 @@ async def deep_research(user_input: str):
         deps = ResearchDeps(client=client)
         
         # Step 1: Classify
-        yield "ðŸ” Analyzing request..."
+        yield "Analyzing request..."
         classification_res = await classify_agent.run(
             f"Classify this input: '{user_input}'"
         )
@@ -161,22 +161,22 @@ async def deep_research(user_input: str):
         subject = classification.subject
         context = classification.context
         
-        yield f"ðŸŽ¯ Identified: {subject} ({context})"
+        yield f"Identified: {subject} ({context})"
         
         # Step 2: Initial Discovery
-        yield "ðŸŒ Performing initial discovery search..."
+        yield "Performing initial discovery search..."
         initial_search_results = await search_tool(f"{subject} {context} overview", max_results=3)
         initial_context = "\n".join([f"- {r['title']}: {r['body']}" for r in initial_search_results])
         
         # Step 3: Planning
-        yield "ðŸ“‹ Planning research strategy..."
+        yield "Planning research strategy..."
         plan_res = await plan_agent.run(
             f"Topic: {subject}\nContext: {context}\nInitial Search Context:\n{initial_context}"
         )
         angles = plan_res.output
         
         # Step 4: Parallel Deep Dive
-        yield f"ðŸš€ Starting deep dive into {len(angles)} research angles..."
+        yield f"Starting deep dive into {len(angles)} research angles..."
         
         async def process_angle(angle: ResearchAngle) -> ResearchSection:
             # We run the research worker for each angle
@@ -190,7 +190,7 @@ async def deep_research(user_input: str):
         sections = await asyncio.gather(*[process_angle(angle) for angle in angles])
         
         # Step 5: Synthesis
-        yield "âœï¸ Writing final report..."
+        yield "Writing final report..."
         synthesis_prompt = f"Subject: {subject}\n\n"
         for section in sections:
             synthesis_prompt += f"## {section.title}\n{section.content}\nSources: {', '.join(section.sources)}\n\n"
